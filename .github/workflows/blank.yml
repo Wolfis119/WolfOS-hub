@@ -1,0 +1,42 @@
+
+name: Build WolfOS Hub APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'WolfOS-Hub-v3-Source.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Extract project
+        run: |
+          mkdir project
+          unzip -q WolfOS-Hub-v3-Source.zip -d project
+
+      - name: Build APK
+        run: |
+          cd project
+          gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: WolfOS-Hub-APK-v3
+          path: project/app/build/outputs/apk/debug/*.apk
+          
